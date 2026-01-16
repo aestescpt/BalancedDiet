@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pyramid Levels Dashboard</title>
+    <style>
+        :root {
+            --color-primary: #1e40af;
+            --color-secondary: #dc2626;
+            --color-accent: #059669;
+            --color-bg: #f8fafc;
+            --color-surface: #ffffff;
+            --color-text: #0f172a;
+            --color-text-light: #64748b;
+            --color-border: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            padding: 40px 20px;
+            margin-bottom: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 1em;
+            opacity: 0.95;
+        }
+
+        .tabs-container {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--color-border);
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            background: transparent;
+            border: none;
+            color: var(--color-text-light);
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: var(--color-primary);
+        }
+
+        .tab-btn.active {
+            color: var(--color-primary);
+            border-bottom-color: var(--color-primary);
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .card {
+            background: var(--color-surface);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--color-border);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            border-color: var(--color-accent);
+        }
+
+        .card h2 {
+            color: var(--color-primary);
+            margin-bottom: 16px;
+            font-size: 1.8em;
+        }
+
+        .card h3 {
+            color: var(--color-primary);
+            margin-bottom: 12px;
+            font-size: 1.3em;
+            margin-top: 20px;
+        }
+
+        .card h3:first-child {
+            margin-top: 0;
+        }
+
+        .card p {
+            color: var(--color-text-light);
+            margin-bottom: 12px;
+            line-height: 1.7;
+        }
+
+        .list-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: var(--color-bg);
+            border-left: 4px solid var(--color-accent);
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .list-item:hover {
+            background: #ecfdf5;
+            border-left-color: var(--color-secondary);
+        }
+
+        .list-item strong {
+            color: var(--color-primary);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .list-item p {
+            margin: 0;
+            font-size: 0.95em;
+        }
+
+        .section-title {
+            color: var(--color-primary);
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-top: 20px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        ul, ol {
+            margin-left: 20px;
+            color: var(--color-text-light);
+        }
+
+        li {
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        .highlight-box {
+            background: #f0f9ff;
+            border-left: 4px solid var(--color-primary);
+            padding: 16px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .highlight-box h4 {
+            color: var(--color-primary);
+            margin-bottom: 8px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 20px;
+            border-top: 1px solid var(--color-border);
+            color: var(--color-text-light);
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .tab-btn {
+                padding: 10px 15px;
+                font-size: 0.85em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏋️ Muscle & Strength Pyramid</h1>
+            <p>Understanding each level - from foundation to finishing touches</p>
+        </header>
+
+        <div class="tabs-container">
+            <button class="tab-btn active" data-tab="nut-level-1">Nutrition Lvl 1: Calories</button>
+            <button class="tab-btn" data-tab="nut-level-2">Nutrition Lvl 2: Macros</button>
+            <button class="tab-btn" data-tab="nut-level-3">Nutrition Lvl 3: Micros</button>
+            <button class="tab-btn" data-tab="nut-level-4">Nutrition Lvl 4: Timing</button>
+            <button class="tab-btn" data-tab="nut-level-5">Nutrition Lvl 5: Supplements</button>
+            <button class="tab-btn" data-tab="train-level-1">Training Lvl 1: Adherence</button>
+            <button class="tab-btn" data-tab="train-level-2">Training Lvl 2: VIF</button>
+            <button class="tab-btn" data-tab="train-level-3">Training Lvl 3: Progression</button>
+        </div>
+
+        <!-- NUTRITION LEVEL 1: CALORIES -->
+        <div id="nut-level-1" class="content-section active">
+            <div class="card">
+                <h2>⚡ Nutrition Level 1: Energy Balance (Calories)</h2>
+                <p style="font-size: 1.1em; color: var(--color-secondary); font-weight: 600;">THE FOUNDATION - Most Important Level</p>
+                
+                <div class="highlight-box">
+                    <h4>Why This Matters Most</h4>
+                    <p>Calories determine weight change direction. Everything else is detail compared to this. Get this right and you're 80% there.</p>
+                </div>
+
+                <h3>🎯 Key Points</h3>
+                <ul>
+                    <li><strong>Surplus = Weight Gain:</strong> Eat more than you burn → gain muscle + fat</li>
+                    <li><strong>Deficit = Weight Loss:</strong> Eat less than you burn → lose fat + some muscle</li>
+                    <li><strong>Maintenance = No Change:</strong> Eat exactly what you burn → weight stable</li>
+                    <li><strong>Progressive Overload:</strong> Only possible if calorie surplus (muscle growth)</li>
+                </ul>
+
+                <h3>📊 How to Calculate</h3>
+                <div class="grid-2">
+                    <div class="list-item">
+                        <strong>Find Maintenance</strong>
+                        <p>Weight (lbs) × 15 × Activity Factor</p>
+                        <p style="font-size: 0.85em; margin-top: 4px;">Activity: 1.4-1.9 depending on training frequency</p>
+                    </div>
+                    <div class="list-item">
+                        <strong>Bulk (Gain Muscle)</strong>
+                        <p>Maintenance + 400-600 calories</p>
+                        <p style="font-size: 0.85em; margin-top: 4px;">Slower bulk = less fat gain</p>
+                    </div>
+                    <div class="list-item">
+                        <strong>Cut (Lose Fat)</strong>
+                        <p>Maintenance - 300-500 calories</p>
+                        <p style="font-size: 0.85em; margin-top: 4px;">Moderate deficit = preserve muscle</p>
+                    </div>
+                    <div class="list-item">
+                        <strong>Weight Change Rate</strong>
+                        <p>0.5-1% body weight per week</p>
+                        <p style="font-size: 0.85em; margin-top: 4px;">Example: 180 lb → 0.9-1.8 lbs/week</p>
+                    </div>
+                </div>
+
+                <h3>⚠️ Common Mistakes</h3>
+                <ul>
+                    <li><strong>Not tracking at all:</strong> Guessing leads to failure 90% of the time</li>
+                    <li><strong>Eating too much while bulking:</strong> Gains excess fat, wastes time</li>
+                    <li><strong>Eating too little while cutting:</strong> Loses muscle, no energy, miserable</li>
+                    <li><strong>Changing calories too drastically:</strong> Unsustainable, leads to binge eating</li>
+                    <li><strong>Not adjusting after 2 weeks:</strong> Track, weigh yourself, adjust accordingly</li>
+                </ul>
+
+                <h3>✅ Action Steps</h3>
+                <ol>
+                    <li>Calculate your maintenance calories (weight × 15 × activity)</li>
+                    <li>Track food for 2 weeks using MyFitnessPal or similar</li>
+                    <li>Weigh yourself daily, average weekly weight</li>
+                    <li>Not losing/gaining 0.5-1%? Adjust calories by 200-300</li>
+                    <li>Repeat every 2 weeks until you hit target rate</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- NUTRITION LEVEL 2: MACRONUTRIENTS -->
+        <div id="nut-level-2" class="content-section">
+            <div class="card">
+                <h2>🥘 Nutrition Level 2: Macronutrients & Fiber</h2>
+                <p style="font-size: 1.1em; color: var(--color-secondary); font-weight: 600;">BUILD ON CALORIE FOUNDATION - Protein, Carbs, Fats</p>
+                
+                <div class="highlight-box">
+                    <h4>Why This Matters</h4>
+                    <p>Once calories are set, macros determine recovery, performance, and satiety. Protein is critical for muscle growth.</p>
+                </div>
+
+                <h3>🎯 Key Points</h3>
+                <ul>
+                    <li><strong>Protein (Most Important):</strong> 0.8-1g per lb body weight daily. Supports muscle growth and keeps you full</li>
+                    <li><strong>Carbs (Energy):</strong> Fuel for training, recovery, and brain function</li>
+                    <li><strong>Fats (Hormones):</strong> Essential for testosterone, hormone production, vitamin absorption</li>
+                    <li><strong>Fiber (Digestion):</strong> Helps with fullness, digestive health, micronutrient absorption</li>
+                </ul>
+
+                <h3>📊 How to Set Macros</h3>
+                <div class="list-item" style="margin-bottom: 20px;">
+                    <strong>Step 1: Set Protein First</strong>
+                    <p>Multiply body weight (lbs) × 0.8-1 = daily grams</p>
+                    <p style="margin-top: 8px;">Example: 180 lb person = 144-180g protein daily</p>
+                </div>
+                <div class="list-item" style="margin-bottom: 20px;">
+                    <strong>Step 2: Set Fat</strong>
+                    <p>Aim for 25% of total calories ÷ 9 = grams of fat</p>
+                    <p style="margin-top: 8px;">Example: 2000 calories → 500 cals from fat → 56g fat</p>
+                </div>
+                <div class="list-item" style="margin-bottom: 20px;">
+                    <strong>Step 3: Fill Rest with Carbs</strong>
+                    <p>Remaining calories ÷ 4 = grams of carbs</p>
+                    <p style="margin-top: 8px;">Example: 2000 - 720 protein - 500 fat = 780 carb cals → 195g carbs</p>
+                </div>
+                <div class="list-item">
+                    <strong>Step 4: Add Fiber</strong>
+                    <p>Aim for 25-30g daily from whole foods (vegetables, fruits, grains)</p>
+                </div>
+
+                <h3>🔢 Example (180 lb person, 2000 calories)</h3>
+                <ul>
+                    <li><strong>Protein:</strong> 180g (720 cal, 36% of total)</li>
+                    <li><strong>Carbs:</strong> 195g (780 cal, 39% of total)</li>
+                    <li><strong>Fat:</strong> 56g (500 cal, 25% of total)</li>
+                    <li><strong>Fiber:</strong> 25-30g from vegetables</li>
+                </ul>
+
+                <h3>⚠️ Common Mistakes</h3>
+                <ul>
+                    <li><strong>Ignoring protein:</strong> Most common reason for weak muscle growth</li>
+                    <li><strong>Fearing fat:</strong> Needed for hormones, vitamin absorption, satiety</li>
+                    <li><strong>Going very low-carb without reason:</strong> Impacts gym performance and recovery</li>
+                    <li><strong>No fiber:</strong> Digestive issues, less full, micronutrient absorption poor</li>
+                    <li><strong>Not eating enough during bulk:</strong> Won't gain muscle if undereating protein</li>
+                </ul>
+
+                <h3>✅ Action Steps</h3>
+                <ol>
+                    <li>Calculate protein: body weight (lbs) × 1</li>
+                    <li>Calculate fat: 25% of calories ÷ 9</li>
+                    <li>Fill rest with carbs (remaining calories ÷ 4)</li>
+                    <li>Eat these amounts for 2-4 weeks</li>
+                    <li>Adjust based on performance and progress</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- NUTRITION LEVEL 3: MICRONUTRIENTS -->
+        <div id="nut-level-3" class="content-section">
+            <div class="card">
+                <h2>💧 Nutrition Level 3: Micronutrients & Water</h2>
+                <p style="font-size: 1.1em; color: var(--color-secondary); font-weight: 600;">VITAMINS, MINERALS, HYDRATION - Support Overall Health</p>
+                
+                <div class="highlight-box">
+                    <h4>Why This Matters</h4>
+                    <p>Micronutrients support recovery, immunity, energy, and hormone production. Water is critical for every body function.</p>
+                </div>
+
+                <h3>🎯 Key Points</h3>
+                <ul>
+                    <li><strong>Whole Foods = Most Micros:</strong> Eating whole foods automatically covers most micronutrient needs</li>
+                    <li><strong>Vegetables & Fruits:</strong> Highest nutrient density, essential for minerals and vitamins</li>
+                    <li><strong>Water = Non-Negotiable:</strong> Critical for performance, recovery, digestion, mood</li>
+                    <li><strong>Minerals Often Overlooked:</strong> Sodium, potassium, magnesium crucial for performance</li>
+                </ul>
+
+                <h3>📊 Micronutrient Strategy</h3>
+                <div class="list-item" style="margin-bottom: 20px;">
+                    <strong>Dark Leafy Greens</strong>
+                    <p>Spinach, kale → iron, calcium, magnesium, B vitamins</p>
+                </div>
+                <div class="list-item" style="margin-bottom: 20px;">
+                    <strong>Colorful Vegetables</strong>
+                    <p>Red, orange, yellow, green → different antioxidants and compounds</p>
+                </div>
+                <div class="list-item" style="margin-bottom: 20px;">
+                    <strong>Berries & Fruit</strong>
+                    <p>Antioxidants, fiber, vitamin C, potassium</p>
+                </div>
+                <div class="list-item" style="margin-bottom: 20px;">
+                    <strong>Whole Grains</strong>
+                    <p>B vitamins, magnesium, selenium, fiber</p>
+                </div>
+                <div class="list-item">
+                    <strong>Proteins (Meat, Fish)</strong>
+                    <p>Zinc, selenium, B12 (from animal products)</p>
+                </div>
+
+                <h3>💧 Hydration Guidelines</h3>
+                <ul>
+                    <li><strong>Baseline:</strong> 1-1.5 gallons water daily (15-20 oz per hour awake)</li>
+                    <li><strong>Training Days:</strong> Add 16-24 oz per training hour</li>
+                    <li><strong>Check Urine:</strong> Light yellow = hydrated, dark yellow = drink more</li>
+                    <li><strong>Electrolytes:</strong> Add sodium/potassium on intense training days</li>
+                </ul>
+
+                <h3>⚠️ Common Mistakes</h3>
+                <ul>
+                    <li><strong>Eating processed foods only:</strong> Micronutrients severely deficient</li>
+                    <li><strong>Not drinking enough water:</strong> Impacts performance, recovery, mood</li>
+                    <li><strong>Over-supplementing:</strong> Whole foods > supplements for micronutrient absorption</li>
+                    <li><strong>Ignoring electrolytes:</strong> Can cause cramps, fatigue, poor performance</li>
+                    <li><strong>No vegetables:</strong> Missing out on essential vitamins and minerals</li>
+                </ul>
+
+                <h3>✅ Action Steps</h3>
+                <ol>
+                    <li>Eat 5+ servings vegetables daily (variety of colors)</li>
+                    <li>Include 2-3 servings fruit daily</li>
+                    <li>Drink 1+ gallon water daily (more on training days)</li>
+                    <li>Eat whole foods 80%+ of the time</li>
+                    <li>Check hydration status (urine color)</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- NUTRITION LEVEL 4: TIMING -->
+        <div id="nut-level-4" class="content-section">
+            <div class="card">
+                <h2>⏰ Nutrition Level 4: Nutrient Timing & Frequency</h2>
+                <p style="font-size: 1.1em; color: var(--color-secondary); font-weight: 600;">WHEN YOU EAT - Minor Impact vs Levels 1-3</p>
+                
+                <div class="highlight-box">
+                    <h4>Why This Matters Less</h4>
+                    <p>Total daily intake matters far more than timing. Timing helps optimize 2-5%, but getting calories/macros right is 95%.</p>
+                </div>
+
+                <h3>🎯 Key Points</h3>
+                <ul>
+                    <li><strong>Total Intake > Timing:</strong> Hitting daily totals matters most</li>
+                    <li><strong>Pre-Workout Carbs:</strong> Fuel for training, better performance</li>
+                    <li><strong>Post-Workout Protein + Carbs:</strong> Aids recovery and protein synthesis</li>
+                    <li><strong>Meal Frequency:</strong> Personal preference - 3-4 meals fine, whatever helps adherence</li>
+                </ul>
+
+                <h3>📊 Nutrient Timing Strategy</h3>
+                <div class="list-item" style="margin-bottom: 20px;">
+                    <strong>Pre-Workout (30-60 min before)</strong>
+                    <p>Carbs + protein for energy and performance</p>
+                    <p style="margin-top: 8px;">Example: Banana + Greek yogurt, or rice + chicken</p>
+                </div>
+                <div class="list-item" style="margin-bottom: 20px;">
+                    <strong>During Workout (Optional)</strong>
+                    <p>Only for workouts 90+ minutes - simple carbs (dextrose, sports drink)</p>
+                </div>
+                <div class="list-item" style="margin-bottom: 20px;">
+                    <strong>Post-Workout (Within 2 hours)</strong>
+                    <p>Protein + carbs for recovery and muscle synthesis</p>
+                    <p style="margin-top: 8px;">Example: Chicken + rice, steak + potatoes, protein shake + fruit</p>
+                </div>
+                <div class="list-item">
+                    <strong>Rest of Day</strong>
+                    <p>Just hit your daily macro targets. Timing doesn't matter.</p>
+                </div>
+
+                <h3>🍽️ Meal Frequency Examples</h3>
+                <ul>
+                    <li><strong>3 Meals/Day:</strong> Breakfast, lunch, dinner - simple, easier to track</li>
+                    <li><strong>4 Meals/Day:</strong> Breakfast, snack, lunch, dinner - more flexible</li>
+                    <li><strong>5-6 Meals/Day:</strong> Helps hit high protein targets, but harder to prepare</li>
+                    <li><strong>Rule:</strong> Pick frequency you'll stick to. Consistency beats optimization.</li>
+                </ul>
+
+                <h3>⚠️ Common Mistakes</h3>
+                <ul>
+                    <li><strong>Over-focusing on timing when calories wrong:</strong> Don't optimize timing with bad calories</li>
+                    <li><strong>Thinking certain times 'burn' more calories:</strong> Total calories matter, timing doesn't change this</li>
+                    <li><strong>Skipping meals:</strong> Harder to hit protein targets</li>
+                    <li><strong>Too many meals:</strong> Harder to prepare and track</li>
+                    <li><strong>No pre/post workout meals:</strong> Missing 2-5% optimization opportunity</li>
+                </ul>
+
+                <h3>✅ Action Steps</h3>
+                <ol>
+                    <li>Eat carbs + protein 30-60 min before training</li>
+                    <li>Eat carbs + protein within 2 hours after training</li>
+                    <li>Hit daily macro targets however fits your schedule</li>
+                    <li>Eat 3-4 meals/day (whatever you'll stick to)</li>
+                    <li>Track total daily intake, not meal timing</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- NUTRITION LEVEL 5: SUPPLEMENTS -->
+        <div id="nut-level-5" class="content-section">
+            <div class="card">
+                <h2>💊 Nutrition Level 5: Supplements</h2>
+                <p style="font-size: 1.1em; color: var(--color-secondary); font-weight: 600;">FINISHING TOUCH - Least Important, But Can Add 5-10%</p>
+                
+                <div class="highlight-box">
+                    <h4>⚠️ Critical Rule</h4>
+                    <p>ONLY add supplements after levels 1-4 are locked in. Master calories, macros, water, and training FIRST. Supplements are 5% of success.</p>
+                </div>
+
+                <h3>🟢 A-List: Proven Effective</h3>
+                <div class="list-item" style="margin-bottom: 12px;">
+                    <strong>Creatine Monohydrate</strong>
+                    <p><strong>Dose:</strong> 5g daily | <strong>Benefit:</strong> Strength + 5-15% muscle growth</p>
+                    <p style="margin-top: 8px;">Why: Cheapest supplement, most research, zero downsides if hydrated</p>
+                </div>
+                <div class="list-item" style="margin-bottom: 12px;">
+                    <strong>Caffeine</strong>
+                    <p><strong>Dose:</strong> 3-6 mg/kg pre-workout (180lb = 250-500mg) | <strong>Benefit:</strong> Performance, endurance, focus</p>
+                    <p style="margin-top: 8px;">Why: Take 30-60 min before training. Don't take after 3pm unless training at night.</p>
+                </div>
+                <div class="list-item" style="margin-bottom: 12px;">
+                    <strong>Vitamin D3</strong>
+                    <p><strong>Dose:</strong> 2000-4000 IU daily | <strong>Benefit:</strong> Immunity, mood, testosterone, bone health</p>
+                    <p style="margin-top: 8px;">Why: Most people deficient. Test levels if possible, especially in winter.</p>
+                </div>
+                <div class="list-item" style="margin-bottom: 12px;">
+                    <strong>Omega-3 (EPA/DHA)</strong>
+                    <p><strong>Dose:</strong> 2-3g daily | <strong>Benefit:</strong> Joint health, cardiovascular, recovery</p>
+                    <p style="margin-top: 8px;">Why: Use if not eating fatty fish 3x/week. Fish oil or algae-based.</p>
+                </div>
+                <div class="list-item">
+                    <strong>Multivitamin</strong>
+                    <p><strong>Dose:</strong> 1 daily with food | <strong>Benefit:</strong> Insurance against micronutrient gaps</p>
+                    <p style="margin-top: 8px;">Why: Not essential if eating whole foods, but cheap safety net.</p>
+                </div>
+
+                <h3>🟡 B-List: Conditionally Effective</h3>
+                <div class="list-item" style="margin-bottom: 12px;">
+                    <strong>Beta-Alanine</strong>
+                    <p><strong>Dose:</strong> 3-5g daily (split into 1g × 3-5 times) | <strong>Benefit:</strong> High-rep training</p>
+                    <p style="margin-top: 8px;">Why: Benefits show after 2-4 weeks. Helps 8-15 rep ranges. Minor tingling expected.</p>
+                </div>
+                <div class="list-item">
+                    <strong>Citrulline Malate</strong>
+                    <p><strong>Dose:</strong> 6-8g pre-workout | <strong>Benefit:</strong> Pump, endurance, fatigue reduction</p>
+                    <p style="margin-top: 8px;">Why: Most benefit for 6-12 rep ranges. Better for hypertrophy focused training.</p>
+                </div>
+
+                <h3>🔴 C-List: Not Recommended</h3>
+                <ul>
+                    <li><strong>BCAAs:</strong> Whole protein (chicken, eggs) is cheaper and more complete. Zero benefit over regular protein.</li>
+                    <li><strong>Glutamine:</strong> Body produces plenty. No evidence it improves muscle growth.</li>
+                    <li><strong>Fat Burners:</strong> Caffeine is in them (get cheaper alone). Rest doesn't work. Calorie deficit burns fat.</li>
+                    <li><strong>Testosterone Boosters:</strong> Don't work in healthy young men. Waste of money.</li>
+                </ul>
+
+                <h3>📅 Supplement Timeline</h3>
+                <ol>
+                    <li><strong>Month 1:</strong> Calories, training, sleep. Nothing else matters.</li>
+                    <li><strong>Month 2:</strong> Add Creatine 5g daily + Caffeine pre-workout</li>
+                    <li><strong>Month 3:</strong> Add Vitamin D3 (2000-4000 IU) and Omega-3</li>
+                    <li><strong>Month 4+:</strong> Only add Beta-Alanine or Citrulline if training style matches</li>
+                    <li><strong>Rule:</strong> If not on A or B list, skip it. Marketing ≠ science.</li>
+                </ol>
+
+                <h3>✅ Action Steps</h3>
+                <ol>
+                    <li>Ignore supplements for first month (fix basics)</li>
+                    <li>Add creatine monohydrate 5g daily</li>
+                    <li>Use caffeine 30-60 min before training</li>
+                    <li>Only add others if you've locked in diet/training for 3+ months</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- TRAINING LEVEL 1: ADHERENCE -->
+        <div id="train-level-1" class="content-section">
+            <div class="card">
+                <h2>🎯 Training Level 1: Adherence</h2>
+                <p style="font-size: 1.1em; color: var(--color-secondary); font-weight: 600;">THE FOUNDATION - Can You Stick To It?</p>
+                
+                <div class="highlight-box">
+                    <h4>Why This Matters Most</h4>
+                    <p>The best program you won't follow is worse than a mediocre program you will. Program must be REALISTIC, ENJOYABLE, and FLEXIBLE.</p>
+                </div>
+
+                <h3>🎯 Key Points</h3>
+                <ul>
+                    <li><strong>Realistic:</strong> Can you do this given your schedule and energy?</li>
+                    <li><strong>Enjoyable:</strong> Do you actually like training this way?</li>
+                    <li><strong>Flexible:</strong> Can you adjust when life happens (injury, stress, travel)?</li>
+                </ul>
+
+                <h3>❌ Realistic Check</h3>
+                <ul>
+                    <li>Do you have 45-60 min, 3-4x per week? YES = realistic</li>
+                    <li>Is your program too technical (requiring coach watch)? Make it simpler</li>
+                    <li>Are you constantly missing sessions? Program isn't realistic for your life</li>
+                </ul>
+
+                <h3>😊 Enjoyable Check</h3>
+                <ul>
+                    <li>Do you dread training days? Change exercise selection</li>
+                    <li>Are you bored with same exercises? Add variety (same movement pattern, different exercise)</li>
+                    <li>Training in wrong place? Gym vibe matters</li>
+                </ul>
+
+                <h3>🔄 Flexible Check</h3>
+                <ul>
+                    <li>Missed a week? Can you resume without feeling defeated?</li>
+                    <li>Got injured? Can you modify to train around it?</li>
+                    <li>Traveling? Can you do bodyweight version?</li>
+                </ul>
+
+                <h3>✅ Action Steps</h3>
+                <ol>
+                    <li>Rate your current program 1-10 on "stick-ability"</li>
+                    <li>Below 7? Adjust it now (simpler, different exercises, better environment)</li>
+                    <li>Make training appointment non-negotiable (block calendar)</li>
+                    <li>Review adherence monthly, adjust if needed</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- TRAINING LEVEL 2: VIF -->
+        <div id="train-level-2" class="content-section">
+            <div class="card">
+                <h2>📈 Training Level 2: Volume, Intensity, Frequency</h2>
+                <p style="font-size: 1.1em; color: var(--color-secondary); font-weight: 600;">VIF is the Foundation of Muscle & Strength Growth</p>
+                
+                <div class="highlight-box">
+                    <h4>Why This Matters</h4>
+                    <p>VIF determines how much stimulus your muscles receive. Get this right and progression becomes automatic.</p>
+                </div>
+
+                <h3>📊 Volume (How Much)</h3>
+                <ul>
+                    <li><strong>Definition:</strong> Total reps × weight = volume</li>
+                    <li><strong>Guideline:</strong> 10-20 sets per muscle group per week</li>
+                    <li><strong>Example:</strong> 3 sets × 10 reps = 30 reps per exercise</li>
+                    <li><strong>Rule:</strong> Can always add more volume, rarely too little</li>
+                </ul>
+
+                <h3>💪 Intensity (How Heavy)</h3>
+                <ul>
+                    <li><strong>Definition:</strong> % of 1RM or reps in reserve (RIR)</li>
+                    <li><strong>For Hypertrophy:</strong> 6-12 rep range, leave 0-2 reps in reserve</li>
+                    <li><strong>For Strength:</strong> 2-6 rep range, very heavy, 1-3 RIR</li>
+                    <li><strong>Rule:</strong> Lift weight you can control for all reps with good form</li>
+                </ul>
+
+                <h3>📅 Frequency (How Often)</h3>
+                <ul>
+                    <li><strong>Optimal:</strong> 3-4 training days per week</li>
+                    <li><strong>Per Muscle Group:</strong> 2-3x per week ideal</li>
+                    <li><strong>Rest Days:</strong> At least 1 day between hard sessions</li>
+                    <li><strong>Example:</strong> Monday/Wednesday/Friday/Saturday works well</li>
+                </ul>
+
+                <h3>🎯 VIF Examples</h3>
+                <p><strong>Beginner (3 days/week):</strong></p>
+                <ul>
+                    <li>Day 1: Squat 3×10, bench 3×10, rows 3×10, accessories</li>
+                    <li>Day 2: Deadlift 3×5, overhead press 3×8, pull-ups 3×8, accessories</li>
+                    <li>Day 3: Leg press 3×12, incline bench 3×10, lat pulldown 3×10, accessories</li>
+                </ul>
+
+                <p><strong>Intermediate (4 days/week):</strong></p>
+                <ul>
+                    <li>Day 1: Lower focus (squats, leg press, leg curl)</li>
+                    <li>Day 2: Upper focus (bench, rows, shoulder press)</li>
+                    <li>Day 3: Lower focus (deadlifts, leg extensions, hamstring work)</li>
+                    <li>Day 4: Upper focus (incline bench, pull-ups, accessories)</li>
+                </ul>
+
+                <h3>✅ Action Steps</h3>
+                <ol>
+                    <li>Train 3-4x per week (at least 1 day rest between)</li>
+                    <li>Do 10-20 sets per muscle group per week</li>
+                    <li>Use weight you can control for all reps</li>
+                    <li>Include compound movements (squat, bench, row, deadlift)</li>
+                    <li>Track volume weekly, aim to slowly increase</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- TRAINING LEVEL 3: PROGRESSION -->
+        <div id="train-level-3" class="content-section">
+            <div class="card">
+                <h2>🚀 Training Level 3: Progression</h2>
+                <p style="font-size: 1.1em; color: var(--color-secondary); font-weight: 600;">PROGRESSIVE OVERLOAD - Gradually Challenge Muscles</p>
+                
+                <div class="highlight-box">
+                    <h4>Why This Matters</h4>
+                    <p>Progressive overload is the PRIMARY driver of muscle growth. If you do the same thing forever, you'll plateau immediately.</p>
+                </div>
+
+                <h3>🎯 Key Points</h3>
+                <ul>
+                    <li><strong>Progressive Overload:</strong> Gradually increase challenge (weight, reps, sets, or volume)</li>
+                    <li><strong>Muscle Adaptation:</strong> Muscles adapt to stimulus in 2-4 weeks</li>
+                    <li><strong>Must Progress:</strong> Without progression, no growth</li>
+                    <li><strong>Slow is Fine:</strong> Even +1 rep or +2.5 lbs is progress</li>
+                </ul>
+
+                <h3>📈 Progression Methods</h3>
+                <div class="list-item" style="margin-bottom: 12px;">
+                    <strong>Add Weight</strong>
+                    <p>Simplest method: add 5-10 lbs to barbell lifts, 2-5 lbs to dumbbells</p>
+                </div>
+                <div class="list-item" style="margin-bottom: 12px;">
+                    <strong>Add Reps</strong>
+                    <p>If you hit 3×10, next week try 3×11 or 3×12, then increase weight</p>
+                </div>
+                <div class="list-item" style="margin-bottom: 12px;">
+                    <strong>Add Sets</strong>
+                    <p>Do 4×8 instead of 3×8, total volume increases</p>
+                </div>
+                <div class="list-item">
+                    <strong>Better Form/Range</strong>
+                    <p>Full range of motion > partial range (more stimulus, more growth)</p>
+                </div>
+
+                <h3>📅 Weekly Progression Example</h3>
+                <ul>
+                    <li><strong>Week 1:</strong> Bench press 3×8 @ 185 lbs</li>
+                    <li><strong>Week 2:</strong> Bench press 3×9 @ 185 lbs</li>
+                    <li><strong>Week 3:</strong> Bench press 3×10 @ 185 lbs</li>
+                    <li><strong>Week 4:</strong> Bench press 3×8 @ 190 lbs (reset reps, up weight)</li>
+                </ul>
+
+                <h3>⚠️ Common Mistakes</h3>
+                <ul>
+                    <li><strong>Not tracking:</strong> Can't progress if you don't know what you did last week</li>
+                    <li><strong>Ego lifting:</strong> Using too much weight, bad form, no actual challenge</li>
+                    <li><strong>Increasing too fast:</strong> Jump +20 lbs, form breaks, risk injury</li>
+                    <li><strong>Plateau avoidance:</strong> Don't just repeat same weight/reps forever</li>
+                </ul>
+
+                <h3>✅ Action Steps</h3>
+                <ol>
+                    <li>Write down all lifts, weight, reps, sets each session</li>
+                    <li>Every session, try to beat last week's numbers</li>
+                    <li>If stuck 2 weeks, try adding reps instead of weight</li>
+                    <li>Once hit target reps, add weight next session</li>
+                    <li>Review progress monthly, celebrate gains</li>
+                </ol>
+            </div>
+        </div>
+
+        <footer>
+            <p>🏋️ Based on: The Muscle & Strength Pyramid (Eric Helms, PhD)</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">Science-based, evidence-driven. Master level 1 before level 2. Consistency + Progressive Overload = Results.</p>
+        </footer>
+    </div>
+
+    <script>
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const contentSections = document.querySelectorAll('.content-section');
+
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const tabName = button.getAttribute('data-tab');
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                contentSections.forEach(section => section.classList.remove('active'));
+                button.classList.add('active');
+                document.getElementById(tabName).classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
